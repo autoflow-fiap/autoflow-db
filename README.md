@@ -6,7 +6,8 @@ backend em [`autoflow`](https://github.com/autoflow-fiap/autoflow).
 ## Arquitetura
 
 O root `infra/` declara RDS PostgreSQL 17 privado, subnet group e Security Groups. Consome VPC e subnets do State de
-`autoflow-infra`; o backend Spring Boot e a Lambda de autenticação acessam o banco pela rede privada.
+`autoflow-infra`; o backend Spring Boot usa o RDS para dados de negócio. A Lambda de autenticação consulta credenciais
+no DynamoDB por chave derivada com HMAC e não acessa diretamente o RDS.
 
 | Configuração declarada em Terraform | Valor |
 |---|---|
