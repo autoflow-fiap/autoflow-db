@@ -58,6 +58,7 @@ independentes; a ordem de provisionamento e os gates estão descritos no [guia d
 
 ## Documentação relacionada
 
+- As [regras funcionais oficiais da Fase 4](https://github.com/autoflow-fiap/autoflow/blob/develop/docs/requisitos-funcionais-fase-4.md) e a [ADR-009](https://github.com/autoflow-fiap/autoflow/blob/develop/docs/adr/ADR-009-persistencia-integracao-pagamento.md) registram PostgreSQL para Atendimento/Billing e DynamoDB para Execution como preferências condicionadas. Dados legados são descartáveis; a validação operacional AWS permanece adiada. A configuração e os recursos descritos neste repositório continuam sendo a baseline da Fase 3 até mudança autorizada.
 - [Integração com API Gateway](docs/api-gateway.md)
 - [Seeds de demonstração](docs/seeds-demonstracao.md)
 - [Variables e Secrets](docs/variables-and-secrets.md)

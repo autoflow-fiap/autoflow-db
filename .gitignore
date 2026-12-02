@@ -1,5 +1,10 @@
 # Local .terraform directories
 .terraform/
+/.agent/
+/.agents/
+/specs/
+__pycache__/
+*.py[cod]
 
 # .tfstate files
 *.tfstate*
