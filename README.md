@@ -24,6 +24,12 @@ O modelo relacional está no [diagrama ER](docs/diagrama-er.md); a decisão de p
 [guia OpenAPI](https://github.com/autoflow-fiap/autoflow/blob/develop/docs/openapi/README.md) e na
 [coleção Postman](https://github.com/autoflow-fiap/autoflow/blob/develop/backend/postman/autoflow-serverless-auth.postman_collection.json).
 
+## Fase 4 — infraestrutura de persistência
+
+Os novos serviços estão em [Atendimento/OS](https://github.com/autoflow-fiap/autoflow-ordemservico), [Billing](https://github.com/autoflow-fiap/autoflow-billing) e [Execution](https://github.com/autoflow-fiap/autoflow-execucao). PostgreSQL para Atendimento/Billing e DynamoDB para Execution permanecem preferências condicionadas; este repositório ainda descreve a configuração RDS da baseline da Fase 3. A divisão específica do ownership Terraform e dos recursos de persistência da Fase 4 será delimitada durante a implementação.
+
+A fundação local preparada usa instâncias PostgreSQL 16 independentes para Atendimento e Billing, além de ExtendDB como emulador local compatível com DynamoDB. Essa preparação não comprova configuração ou implantação AWS, não torna ExtendDB equivalente ao DynamoDB gerenciado e não antecipa a atribuição dos roots AWS.
+
 ## Validar localmente
 
 Com Terraform 1.16.5 e Python:
