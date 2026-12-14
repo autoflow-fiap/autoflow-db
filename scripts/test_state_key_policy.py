@@ -23,7 +23,7 @@ class StateKeyPolicyTests(unittest.TestCase):
             "production/custom-network.tfstate",
         )
 
-    def test_rejects_missing_or_unknown_environment_configuration(self):
+    def test_rejects_missing_or_DESCONHECIDO_environment_configuration(self):
         for environment, rds_key, infra_key in (
             (None, "homolog/rds.tfstate", "homolog/infra.tfstate"),
             ("homolog", None, "homolog/infra.tfstate"),

@@ -227,6 +227,65 @@ class ReviewRdsPlanTests(unittest.TestCase):
         ):
             validate_plan(plan)
 
+    def test_accepts_only_the_approved_users_partition_key_replacement(self):
+        plan = {
+            "resource_changes": [
+                {
+                    "address": "aws_dynamodb_table.autoflow_users",
+                    "type": "aws_dynamodb_table",
+                    "change": {
+                        "actions": ["delete", "create"],
+                        "replace_paths": [["hash_key"], ["attribute", 0, "name"]],
+                        "before": {
+                            "name": "autoflow-users",
+                            "hash_key": "cpf_cnpj",
+                            "attribute": [{"name": "cpf_cnpj", "type": "S"}],
+                        },
+                        "after": {
+                            "name": "autoflow-users",
+                            "hash_key": "cpfCnpj",
+                            "attribute": [{"name": "cpfCnpj", "type": "S"}],
+                        },
+                    },
+                }
+            ]
+        }
+
+        self.assertEqual(validate_plan(plan), 1)
+
+    def test_rejects_other_dynamodb_table_replacements(self):
+        for before_key, after_key, table_name, after_attribute in (
+            ("cpf_cnpj", "userId", "autoflow-users", "userId"),
+            ("cpf_cnpj", "cpfCnpj", "other-table", "cpfCnpj"),
+            ("cpf_cnpj", "cpfCnpj", "autoflow-users", "userId"),
+        ):
+            with self.subTest(before_key=before_key, after_key=after_key, table_name=table_name):
+                plan = {
+                    "resource_changes": [
+                        {
+                            "address": "aws_dynamodb_table.autoflow_users",
+                            "type": "aws_dynamodb_table",
+                            "change": {
+                                "actions": ["delete", "create"],
+                                "replace_paths": [["hash_key"]],
+                                "before": {
+                                    "name": table_name,
+                                    "hash_key": before_key,
+                                    "attribute": [{"name": "cpf_cnpj", "type": "S"}],
+                                },
+                                "after": {
+                                    "name": table_name,
+                                    "hash_key": after_key,
+                                    "attribute": [{"name": after_attribute, "type": "S"}],
+                                },
+                            },
+                        }
+                    ]
+                }
+
+                with self.assertRaisesRegex(ValueError, "block_delete_or_replace"):
+                    validate_plan(plan)
+
     def test_replace_diagnostic_reports_attribute_names_without_values(self):
         sensitive_value = "dont-print-this-password"
         plan = {

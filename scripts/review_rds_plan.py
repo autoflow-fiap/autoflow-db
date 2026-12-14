@@ -30,8 +30,47 @@ def replace_attribute_names(replace_paths):
     return sorted(names)
 
 
+def is_approved_users_partition_key_replacement(resource, change):
+    """Permite somente a troca aprovada da chave da tabela de credenciais."""
+    if (
+        resource.get("address") != "aws_dynamodb_table.autoflow_users"
+        or resource.get("type") != "aws_dynamodb_table"
+        or change.get("actions") != ["delete", "create"]
+    ):
+        return False
+
+    before = change.get("before") or {}
+    after = change.get("after") or {}
+    if not isinstance(before, dict) or not isinstance(after, dict):
+        return False
+
+    before_attributes = before.get("attribute")
+    after_attributes = after.get("attribute")
+    replace_paths = change.get("replace_paths", [])
+    replace_attributes = (
+        {
+            path[0]
+            for path in replace_paths
+            if isinstance(path, list) and path and isinstance(path[0], str)
+        }
+        if isinstance(replace_paths, list)
+        else set()
+    )
+    return (
+        before.get("name") == "autoflow-users"
+        and after.get("name") == "autoflow-users"
+        and before.get("hash_key") == "cpf_cnpj"
+        and after.get("hash_key") == "cpfCnpj"
+        and before_attributes == [{"name": "cpf_cnpj", "type": "S"}]
+        and after_attributes == [{"name": "cpfCnpj", "type": "S"}]
+        and replace_attributes
+        and "hash_key" in replace_attributes
+        and replace_attributes.issubset({"hash_key", "attribute"})
+    )
+
+
 def validate_plan(plan):
-    """Rejeita exclusões/replace e alterações em identidade/backup do RDS."""
+    """Rejeita ações destrutivas fora da substituição aprovada da chave DynamoDB."""
     if not isinstance(plan, dict) or "resource_changes" not in plan:
         raise ValueError("Plano inválido: resource_changes ausente.")
     resource_changes = plan["resource_changes"]
@@ -60,7 +99,8 @@ def validate_plan(plan):
         if "delete" in actions:
             attributes = replace_attribute_names(change.get("replace_paths", []))
             detail = f" atributos_replace={','.join(attributes)}" if attributes else ""
-            violations.append((address, action_label, f"block_delete_or_replace{detail}"))
+            if not is_approved_users_partition_key_replacement(resource, change):
+                violations.append((address, action_label, f"block_delete_or_replace{detail}"))
         if resource.get("type") != "aws_db_instance":
             continue
         before = change.get("before") or {}
