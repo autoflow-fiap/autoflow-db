@@ -7,9 +7,9 @@ schema relacional e as migrations Flyway pertencem ao backend em
 ## Arquitetura
 
 O root `infra/` declara RDS PostgreSQL 17 privado, subnet group, Security Groups e a tabela DynamoDB `autoflow-users`,
-cuja chave de partição é `cpf_cnpj`. Consome VPC e subnets do State de `autoflow-infra`; o backend Spring Boot e a
-Lambda de autenticação acessam o RDS pela rede privada. Permissões IAM para acessar a tabela não são criadas por este
-repositório.
+cuja chave de partição é `cpfCnpj`. Consome VPC e subnets do State de `autoflow-infra`; o backend Spring Boot acessa o
+RDS pela rede privada e a Lambda de autenticação consulta a tabela DynamoDB. Permissões IAM para acessar a tabela não
+são criadas por este repositório.
 
 | Configuração declarada em Terraform | Valor |
 |---|---|

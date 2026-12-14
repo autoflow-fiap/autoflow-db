@@ -3,11 +3,11 @@ resource "aws_dynamodb_table" "autoflow_users" {
   billing_mode                = "PROVISIONED"
   read_capacity               = 5
   write_capacity              = 5
-  hash_key                    = "cpf_cnpj"
+  hash_key                    = "cpfCnpj"
   deletion_protection_enabled = false
 
   attribute {
-    name = "cpf_cnpj"
+    name = "cpfCnpj"
     type = "S"
   }
 
