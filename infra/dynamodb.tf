@@ -1,3 +1,4 @@
+
 resource "aws_dynamodb_table" "autoflow_users" {
   name                        = "autoflow-users"
   billing_mode                = "PROVISIONED"
@@ -54,12 +55,12 @@ resource "aws_dynamodb_table" "autoflow_execucao" {
   }
 
   global_secondary_index {
-    name               = "pendentes-idx"
-    hash_key           = "pendente"
-    range_key          = "proximoEnvio"
-    projection_type    = "ALL"
-    read_capacity      = 5
-    write_capacity     = 5
+    name            = "pendentes-idx"
+    hash_key        = "pendente"
+    range_key       = "proximoEnvio"
+    projection_type = "ALL"
+    read_capacity   = 5
+    write_capacity  = 5
   }
 
   server_side_encryption {
