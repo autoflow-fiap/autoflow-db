@@ -1,7 +1,8 @@
 # AutoFlow — banco de dados gerenciado
 
-Este repositório provisiona o Amazon RDS PostgreSQL e suas regras de rede. O schema e as migrations Flyway pertencem ao
-backend em [`autoflow`](https://github.com/autoflow-fiap/autoflow).
+Este repositório provisiona o Amazon RDS PostgreSQL, uma tabela DynamoDB de usuários e as regras de rede do RDS. O
+schema relacional e as migrations Flyway pertencem ao backend em
+[`autoflow`](https://github.com/autoflow-fiap/autoflow).
 
 ## Arquitetura
 
@@ -19,8 +20,11 @@ no DynamoDB por chave derivada com HMAC e não acessa diretamente o RDS.
 | Proteção contra remoção | Ativada |
 | Enhanced Monitoring | Desativado |
 
-O modelo relacional está no [diagrama ER](docs/diagrama-er.md); a decisão de persistência está em
-[ADR-001](docs/adr/ADR-001-postgresql.md) e sua análise técnica em [RFC-001](docs/RFC-001.md). O contrato de API e autenticação está no
+A tabela DynamoDB usa cobrança sob demanda, criptografia em repouso, recuperação point-in-time e proteção contra
+remoção. Senhas devem ser armazenadas apenas como hashes fortes produzidos pela aplicação, nunca em texto puro.
+
+O modelo relacional está no [diagrama ER](docs/diagrama-er.md); a justificativa para PostgreSQL e a separação entre
+infraestrutura e schema estão em [RFC-001](docs/RFC-001.md). O contrato de API e autenticação está no
 [guia OpenAPI](https://github.com/autoflow-fiap/autoflow/blob/develop/docs/openapi/README.md) e na
 [coleção Postman](https://github.com/autoflow-fiap/autoflow/blob/develop/backend/postman/autoflow-serverless-auth.postman_collection.json).
 
